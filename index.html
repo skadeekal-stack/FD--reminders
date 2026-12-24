@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00a862">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FD Reminders">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>My FD Reminders</title>
+<style>@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}</style>
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#eef7f1);--soft:light-dark(#46504b,#b9c8bf);
+--green:#00a862;--deep:light-dark(#006b3e,#3ddc95);--mist:light-dark(#eafaf2,#10261b);--line:light-dark(#c9d3ce,#2c4236);
+--card:light-dark(#ffffff,#0d1c14);--amber:light-dark(#fff0c2,#3b2e05);--amberline:light-dark(#d9a400,#b8890c);
+--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fde7e5,#3a1311)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{font-size:20px}html.xl{font-size:24px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+h2{font-size:1.5rem;margin:.2rem 0 .8rem}
+p{margin:.4rem 0 .8rem}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line);padding-top:env(safe-area-inset-top)}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+header .wrap{display:flex;align-items:center;gap:10px;min-height:64px}
+header h1{font-size:1.25rem;flex:1}
+button,.btn{font:inherit;font-size:1rem;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);min-height:56px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-weight:700}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--deep);outline-offset:2px}
+button.main{background:var(--green);border-color:var(--green);color:#0b0b10}
+button.ghost{border-color:var(--line)}
+button.small{min-height:48px;font-size:.9rem;padding:6px 14px}
+button.danger{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.5}
+.full{width:100%}
+.stack{display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 200px}
+#hdr-back,#hdr-set{min-height:48px;padding:6px 12px;font-size:.9rem}
+main{padding:16px 0 120px}
+section[hidden]{display:none}
+.band{background:var(--green);color:#0b0b10;margin:0 0 18px}
+.band .wrap{padding:22px 16px 24px}
+.band .lbl{font-size:1rem;font-weight:700}
+.band .big{font-size:2.3rem;font-weight:700;line-height:1.05;margin:.25rem 0}
+.band .who{font-size:1.25rem}
+.band .left{display:inline-block;margin-top:.5rem;background:#0b0b10;color:#fff;border-radius:999px;padding:4px 14px;font-weight:700}
+.note{border:2px solid var(--amberline);background:var(--amber);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.note.red{border-color:var(--red);background:var(--redbg)}
+.note p{margin:.2rem 0 .6rem}
+.cards{display:grid;gap:12px;margin:14px 0}
+.fd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;justify-content:stretch;align-items:start;border:2px solid var(--line);background:var(--card);padding:14px 16px;font-weight:400}
+.fd .b{font-size:1.2rem;font-weight:700}
+.fd .s{color:var(--soft);font-size:.9rem}
+.fd .amt{font-size:1.1rem;font-weight:700}
+.fd .d{text-align:right;font-weight:700}
+.pill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:.9rem;font-weight:700;white-space:nowrap;background:var(--mist);color:var(--ink);border:2px solid var(--green)}
+.pill.soon{background:var(--amber);border-color:var(--amberline)}
+.pill.now{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.pill.done{background:transparent;border-color:var(--line);color:var(--soft)}
+.total{font-size:1.05rem;color:var(--soft)}
+.choice{display:grid;justify-items:start;text-align:left;width:100%;padding:16px 18px;gap:2px}
+.choice span{font-weight:400;color:var(--soft);font-size:.95rem}
+.choice b{font-size:1.2rem}
+label.f{display:grid;gap:4px;font-weight:700}
+label.f small{font-weight:400;color:var(--soft)}
+input,select,textarea{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:2px solid var(--soft);border-radius:12px;min-height:56px;padding:10px 12px;width:100%}
+textarea{min-height:140px}
+input.bad{border-color:var(--red);background:var(--redbg)}
+.err{color:var(--red);font-weight:700;font-size:.95rem}
+.pick{position:relative;overflow:hidden}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+#ph-prev{max-width:100%;max-height:360px;border-radius:12px;border:2px solid var(--line);display:block;margin:10px 0}
+.rv{border:2px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;background:var(--card)}
+.rv .src{font-size:.85rem;color:var(--soft);overflow-wrap:anywhere}
+.rv.dup{border-color:var(--amberline)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button{min-width:72px}
+.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#0b0b10}
+.chk{display:flex;gap:12px;align-items:center;font-weight:700;min-height:56px}
+.chk input{width:32px;height:32px;min-height:0;flex:none;accent-color:var(--green)}
+dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:8px 12px;margin:0 0 16px;font-size:1.05rem}
+dt{color:var(--soft)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+details{border-top:2px solid var(--line);padding-top:10px;margin-top:18px}
+summary{font-weight:700;min-height:48px;display:flex;align-items:center;cursor:pointer}
+hr{border:0;border-top:2px solid var(--line);margin:22px 0}
+ol.steps{padding-left:1.3em;margin:.4rem 0 1rem}ol.steps li{margin:.3rem 0}
+a{color:var(--deep);font-weight:700}
+.glinks{display:grid;gap:10px}
+.glinks a{display:flex;align-items:center;min-height:56px;border:2px solid var(--line);border-radius:14px;padding:8px 14px;text-decoration:none;color:var(--ink)}
+.privacy{color:var(--soft);font-size:.9rem;margin-top:26px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b10;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;max-width:calc(100% - 32px);z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#toast[hidden]{display:none}
+#ask{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:30;padding:16px}
+#ask[hidden]{display:none}
+#ask>div{background:var(--bg);border-radius:18px;padding:22px;max-width:480px;width:100%;display:grid;gap:14px}
+#ask p{font-size:1.15rem;font-weight:700;margin:0}
+.busy{font-weight:700;color:var(--deep)}
+@media (prefers-reduced-motion:no-preference){.band .big{transition:color .2s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <button id="hdr-back" class="ghost" hidden aria-label="Go back">‹ Back</button>
+  <h1 id="hdr-title">My FD Reminders</h1>
+  <button id="hdr-set" class="ghost">Settings</button>
+</div></header>
+
+<main>
+<!-- HOME -->
+<section id="v-home">
+  <div class="band" id="next"><div class="wrap">
+    <div class="lbl">Welcome</div>
+    <div class="big">Add your first fixed deposit</div>
+    <div class="who">This app reminds you before each FD matures.</div>
+  </div></div>
+  <div class="wrap">
+    <div id="install" class="note" style="background:var(--mist);border-color:var(--green)" hidden>
+      <p><b>First, put this app on your Home Screen.</b> Do this before you add any deposits, so your list is kept in the app.</p>
+      <ol class="steps" id="install-ios">
+        <li>This page must be open in <b>Safari</b>. If it opened inside WhatsApp, tap the Safari button or <b>Open in Safari</b> first.</li>
+        <li>Tap the <b>Share</b> button (the square with an arrow pointing up).</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        <li>Close Safari and open <b>FD Reminders</b> from your Home Screen.</li>
+      </ol>
+      <ol class="steps" id="install-other" hidden>
+        <li>Open the browser menu (three dots).</li>
+        <li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>
+        <li>Open <b>FD Reminders</b> from your Home Screen.</li>
+      </ol>
+      <button class="small ghost" id="install-x">Hide this</button></div>
+    <div id="alerts"></div>
+    <div class="stack">
+      <button class="main full" id="go-add">+ Add a fixed deposit</button>
+      <button class="full" id="go-cal">Put reminders in my calendar</button>
+    </div>
+    <div class="cards" id="list"></div>
+    <p class="total" id="total"></p>
+    <details id="closed-box" hidden><summary id="closed-sum">Closed deposits</summary><div class="cards" id="closed"></div></details>
+    <p class="privacy">Your deposit details are kept only on this phone, inside this app. Make a backup from Settings now and then.</p>
+  </div>
+</section>
+
+<!-- ADD: choose how -->
+<section id="v-add"><div class="wrap">
+  <h2>How would you like to add it?</h2>
+  <div class="stack">
+    <button class="choice" id="add-type"><b>Type the details</b><span>Fill in a simple form</span></button>
+    <button class="choice" id="add-photo"><b>From a photo</b><span>Copy the writing from a photo of your note or FD receipt</span></button>
+    <button class="choice" id="add-excel"><b>From an Excel file</b><span>A sheet with one deposit on each row</span></button>
+  </div>
+</div></section>
+
+<!-- FORM -->
+<section id="v-form"><div class="wrap">
+  <h2 id="form-title">Add a fixed deposit</h2>
+  <form id="fd-form" class="stack" novalidate>
+    <label class="f">Bank or company *<input id="f-bank" list="banks" autocomplete="off" placeholder="For example, SBI"></label>
+    <label class="f">Whose deposit <small>Optional, for example Amma or Self</small><input id="f-holder" autocomplete="off"></label>
+    <label class="f">FD or receipt number <small>Optional</small><input id="f-number" autocomplete="off"></label>
+    <label class="f">Amount deposited (₹) *<input id="f-amount" inputmode="decimal" autocomplete="off" placeholder="For example, 2,00,000"></label>
+    <label class="f">Interest rate (% a year) <small>Optional</small><input id="f-rate" inputmode="decimal" autocomplete="off" placeholder="For example, 7.1"></label>
+    <label class="f">Date deposited <small>Optional</small><input id="f-start" type="date"></label>
+    <label class="f">Maturity date *<input id="f-maturity" type="date"></label>
+    <div class="note" style="background:var(--mist);border-color:var(--line)">
+      <p><b>Don't know the maturity date?</b> Enter the date deposited above and the period here.</p>
+      <div class="two">
+        <label class="f">Period<input id="f-pn" inputmode="numeric" autocomplete="off" placeholder="12"></label>
+        <label class="f">In<select id="f-pu"><option value="m">Months</option><option value="y">Years</option><option value="d">Days</option></select></label>
+      </div>
+      <button type="button" class="small" id="f-calc" style="margin-top:10px">Work out the maturity date</button>
+    </div>
+    <label class="f">Maturity amount (₹) <small>Optional</small><input id="f-mamt" inputmode="decimal" autocomplete="off"></label>
+    <button type="button" class="small ghost" id="f-est">Estimate the maturity amount</button>
+    <label class="f">Notes <small>Optional, for example nominee or "auto renew"</small><textarea id="f-notes" style="min-height:90px"></textarea></label>
+    <p class="err" id="f-err" role="alert"></p>
+    <button class="main full" type="submit" id="f-save">Save this deposit</button>
+    <button type="button" class="ghost full" id="f-cancel">Cancel</button>
+  </form>
+</div></section>
+
+<!-- PHOTO -->
+<section id="v-photo"><div class="wrap">
+  <h2>Add from a photo</h2>
+  <div class="btn full pick main" style="background:var(--green);border-color:var(--green);color:#0b0b10">Take or choose a photo<input type="file" id="ph-file" accept="image/*" aria-label="Take or choose a photo"></div>
+  <img id="ph-prev" alt="Your photo" hidden>
+  <p class="busy" id="ph-status" role="status"></p>
+  <h3>Copy or type what the note says</h3>
+  <p class="total">On iPhone: press and hold on the writing in the photo above, tap <b>Select All</b>, then <b>Copy</b>, and paste it in the box below. Or type it yourself.</p>
+  <p>Write one deposit on each line, like:<br><b>SBI 2,00,000 7.1% matures 25/01/2027</b></p>
+  <textarea id="ph-text" aria-label="What the note says"></textarea>
+  <button class="full" id="ph-parse" style="margin-top:12px">Find the deposits in this text</button>
+</div></section>
+
+<!-- EXCEL -->
+<section id="v-excel"><div class="wrap">
+  <h2>Add from an Excel file</h2>
+  <p>Use a sheet with one deposit on each row. The first row should have headings such as <b>Bank</b>, <b>Amount</b>, <b>Interest rate</b>, <b>Start date</b> and <b>Maturity date</b>. Other columns are fine.</p>
+  <div class="btn full pick main" style="background:var(--green);border-color:var(--green);color:#0b0b10">Choose the Excel file<input type="file" id="xl-file" accept=".xlsx,.xls,.csv,.ods,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" aria-label="Choose the Excel file"></div>
+  <p class="busy" id="xl-status" role="status"></p>
+  <button class="ghost full" id="xl-tpl" hidden>Get a blank Excel sheet to fill in</button>
+</div></section>
+
+<!-- REVIEW -->
+<section id="v-review"><div class="wrap">
+  <h2>Check before saving</h2>
+  <p id="rv-intro">Please check each deposit. Fix anything that is wrong, then save.</p>
+  <div class="stack" id="rv-list"></div>
+  <p class="err" id="rv-err" role="alert"></p>
+  <button class="main full" id="rv-save" style="margin-top:14px">Save</button>
+  <button class="ghost full" id="rv-cancel" style="margin-top:10px">Cancel</button>
+</div></section>
+
+<!-- DETAIL -->
+<section id="v-detail"><div class="wrap">
+  <h2 id="d-title"></h2>
+  <p id="d-when"></p>
+  <dl id="d-list"></dl>
+  <div class="stack">
+    <button class="full" id="d-edit">Change details</button>
+    <button class="full" id="d-cal">Add this one to my calendar</button>
+    <a class="btn full" id="d-google" href="#" target="_blank" rel="noopener" style="text-decoration:none">Add to Google Calendar instead</a>
+    <button class="full" id="d-renew">I renewed it: add the new FD</button>
+    <button class="full ghost" id="d-close">I closed it (money taken out)</button>
+    <button class="full ghost" id="d-reopen" hidden>This deposit is still running</button>
+    <button class="full danger" id="d-del">Delete</button>
+  </div>
+</div></section>
+
+<!-- CALENDAR -->
+<section id="v-cal"><div class="wrap">
+  <h2>Reminders in your calendar</h2>
+  <p id="cal-plan"></p>
+  <button class="small ghost" id="cal-change">Change when I'm reminded</button>
+  <hr>
+  <div id="cal-ics">
+    <p id="cal-todo"></p>
+    <button class="main full" id="cal-add">Add reminders to my calendar</button>
+    <ol class="steps">
+      <li>Tap the green button.</li>
+      <li>Your phone shows the reminders. Tap <b>Add All</b>.</li>
+      <li>If it asks to download a file instead, tap <b>Download</b>, then open the file and tap <b>Add All</b>.</li>
+    </ol>
+    <div class="note"><p><b>How you are reminded:</b> each reminder in your Calendar has its own alert, so your phone shows a message and plays the Calendar sound at the time you chose. This app cannot set an alarm in the Clock app.</p>
+    <p>On iPhone, check that Calendar alerts are on: open <b>Settings</b>, tap <b>Notifications</b>, tap <b>Calendar</b>, and turn on <b>Allow Notifications</b>.</p></div>
+    <p class="total">If you change or delete a deposit, or change when you are reminded, the old reminders stay in your Calendar. This app will tell you which ones to delete there.</p>
+    <button class="small ghost" id="cal-again">Add all my deposits again</button>
+  </div>
+  <p class="busy" id="cal-status" role="status"></p>
+  <div id="g-box"><h3 style="margin-top:20px" id="g-head">Using Google Calendar?</h3>
+  <p class="total" id="g-note">Tap a deposit to add it to Google Calendar. It shows on your calendar from the first reminder day until it matures.</p>
+  <div class="glinks" id="g-links"></div></div>
+</div></section>
+
+<!-- SETTINGS -->
+<section id="v-set"><div class="wrap">
+  <h2>Settings</h2>
+  <h3>Text size</h3>
+  <div class="row" style="margin:10px 0 20px">
+    <button id="sz-l" aria-pressed="true">Large</button>
+    <button id="sz-xl" aria-pressed="false" style="font-size:1.2rem">Extra large</button>
+  </div>
+  <h3>Remind me before maturity</h3>
+  <p class="total">Pick one or more. Days before the maturity date:</p>
+  <div class="chips" id="days"></div>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" id="onday"> Also remind me on the day it matures</label>
+  <label class="f" style="margin-top:6px">Reminder time<select id="rtime"></select></label>
+  <p class="total">After you change these, add the reminders to your calendar again.</p>
+  <hr>
+  <h3>Backup</h3>
+  <p class="total">Your list is kept only on this phone. A backup file lets you get it back if the phone is changed or reset.</p>
+  <div class="stack">
+    <button class="full" id="bk-save">Save a backup file</button>
+    <div class="btn full pick">Restore from a backup file<input type="file" id="bk-file" accept=".json,application/json" aria-label="Restore from a backup file"></div>
+    <button class="full ghost" id="bk-copy">Copy my list as text</button>
+  </div>
+  <hr>
+  <button class="full danger" id="wipe">Delete all my deposits</button>
+</div></section>
+</main>
+
+<datalist id="banks"></datalist>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="ask" hidden><div><p id="ask-q"></p><button class="main" id="ask-yes">Yes</button><button class="ghost" id="ask-no">No</button></div></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const KEY = 'fd-reminders.v1';
+const DAY_CHOICES = [1, 2, 3, 5, 7, 10, 15, 30];
+const BANKS = [
+  ['State Bank of India', /\b(sbi|state bank)\b/i], ['HDFC Bank', /\bhdfc\b/i], ['ICICI Bank', /\bicici\b/i], ['Axis Bank', /\baxis\b/i],
+  ['Kotak Mahindra Bank', /\bkotak\b/i], ['Punjab National Bank', /\b(pnb|punjab national)\b/i], ['Bank of Baroda', /\b(bob|baroda)\b/i],
+  ['Canara Bank', /\bcanara\b/i], ['Union Bank of India', /\bunion bank\b/i], ['Indian Overseas Bank', /\b(iob|indian overseas)\b/i],
+  ['Indian Bank', /\bindian bank\b/i], ['Bank of India', /\b(boi|bank of india)\b/i], ['Central Bank of India', /\bcentral bank\b/i],
+  ['UCO Bank', /\buco\b/i], ['Bank of Maharashtra', /\bbank of maharashtra\b/i], ['Punjab & Sind Bank', /\bpunjab (and|&) sind\b/i],
+  ['Federal Bank', /\bfederal\b/i], ['South Indian Bank', /\b(sib|south indian)\b/i], ['Karnataka Bank', /\bkarnataka bank\b/i],
+  ['Karur Vysya Bank', /\b(kvb|karur)\b/i], ['City Union Bank', /\b(cub|city union)\b/i], ['IDFC First Bank', /\bidfc\b/i],
+  ['IndusInd Bank', /\binduslnd|indusind\b/i], ['Yes Bank', /\byes bank\b/i], ['IDBI Bank', /\bidbi\b/i], ['RBL Bank', /\brbl\b/i],
+  ['Bandhan Bank', /\bbandhan\b/i], ['CSB Bank', /\b(csb|catholic syrian)\b/i], ['Dhanlaxmi Bank', /\bdhanla?xmi\b/i],
+  ['AU Small Finance Bank', /\bau (small|sfb|bank)\b/i], ['Equitas Bank', /\bequitas\b/i], ['Ujjivan Bank', /\bujjivan\b/i],
+  ['ESAF Bank', /\besaf\b/i], ['Saraswat Bank', /\bsaraswat\b/i], ['Post Office', /\b(post ?office|p\.?o\.? (td|fd)|india post)\b/i],
+  ['KSFE', /\bksfe\b/i], ['Bajaj Finance', /\bbajaj\b/i], ['Shriram Finance', /\bshriram\b/i], ['Mahindra Finance', /\bmahindra fin/i],
+  ['LIC Housing Finance', /\blic ?hfl|lic housing\b/i], ['Kerala Gramin Bank', /\bkerala gramin\b/i], ['Co-operative Bank', /\bco-?op(erative)?\b/i]
+];
+const SHORT = {'State Bank of India':'SBI','Punjab National Bank':'PNB','Bank of Baroda':'Bank of Baroda','Indian Overseas Bank':'IOB'};
+
+/* ---------- dates & numbers ---------- */
+const pad = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => iso(new Date());
+const addDays = (s, n) => { const d = fromIso(s); d.setDate(d.getDate() + n); return iso(d); };
+const addMonths = (s, n) => { const d = fromIso(s), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
+const daysBetween = (a, b) => Math.round((fromIso(b) - fromIso(a)) / 864e5);
+const nice = s => s ? fromIso(s).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+const niceLong = s => fromIso(s).toLocaleDateString('en-IN', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+const MON = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const rupees = n => (n == null || n === '' || isNaN(n)) ? '' : '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function mkDate(y, m, d) {
+  if (y < 100) y += 2000;
+  if (m < 1 || m > 12 || d < 1 || y < 1980 || y > 2100) return null;
+  if (d > new Date(y, m, 0).getDate()) return null;
+  return y + '-' + pad(m) + '-' + pad(d);
+}
+const monthNum = w => { const i = MON.indexOf(String(w).slice(0, 3).toLowerCase()); return i < 0 ? 0 : i + 1; };
+const DATE_RES = [
+  [/\b(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})\b/g, m => mkDate(+m[1], +m[2], +m[3])],
+  [/\b(\d{1,2})(?:st|nd|rd|th)?[\s\-\/.,]*(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)[a-z]*[\s\-\/.,']*(\d{4}|\d{2})\b/gi, m => mkDate(+m[3], monthNum(m[2]), +m[1])],
+  [/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t|tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)[a-z]*[\s\-.]*(\d{1,2})(?:st|nd|rd|th)?[\s,\-.']+(\d{4}|\d{2})\b/gi, m => mkDate(+m[3], monthNum(m[1]), +m[2])],
+  [/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})\b/g, m => { const a = +m[1], b = +m[2]; return (b > 12 && a <= 12) ? mkDate(+m[3], a, b) : mkDate(+m[3], b, a); }]
+];
+function excelSerial(n) { if (n < 20000 || n > 80000) return null; const d = new Date(Math.round((n - 25569) * 864e5)); return mkDate(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); }
+function parseDate(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date && !isNaN(v)) return iso(v);
+  if (typeof v === 'number') return excelSerial(v);
+  const s = String(v).trim();
+  if (/^\d{5}(\.\d+)?$/.test(s)) return excelSerial(+s);
+  for (const [re, fn] of DATE_RES) { re.lastIndex = 0; const m = re.exec(s); if (m) { const r = fn(m); if (r) return r; } }
+  return null;
+}
+function parseAmount(v) {
+  if (v == null || v === '') return null;
+  if (typeof v === 'number') return v > 0 ? Math.round(v * 100) / 100 : null;
+  const s = String(v).toLowerCase().replace(/₹|rs\.?|inr|\/-/g, ' ');
+  const m = s.match(/(\d[\d,]*(?:\.\d+)?)\s*(lakhs?|lacs?|lakh|l\b|k\b|thousand|crores?|cr\b)?/);
+  if (!m) return null;
+  let n = parseFloat(m[1].replace(/,/g, ''));
+  const u = m[2] || '';
+  if (/^l/.test(u)) n *= 1e5; else if (/^(k|th)/.test(u)) n *= 1e3; else if (/^cr/.test(u)) n *= 1e7;
+  return n > 0 ? Math.round(n * 100) / 100 : null;
+}
+function parseRate(v) {
+  if (v == null || v === '') return null;
+  let n = typeof v === 'number' ? v : parseFloat(String(v).replace(/[^\d.]/g, ''));
+  if (isNaN(n)) return null;
+  if (n > 0 && n < 0.3) n = Math.round(n * 10000) / 100;   // 0.071 from Excel % cells
+  return n > 0 && n < 30 ? n : null;
+}
+function parsePeriod(v, hint) {
+  if (v == null || v === '') return null;
+  const s = String(v).toLowerCase();
+  const n = parseFloat(s); if (!(n > 0)) return null;
+  const u = /day|\bd\b/.test(s) ? 'd' : /y(ea)?r|\by\b/.test(s) ? 'y' : /m(on)?th|\bm\b/.test(s) ? 'm' : (hint || 'm');
+  return {n, u};
+}
+function applyPeriod(start, p) {
+  if (!start || !p) return null;
+  if (p.u === 'd') return addDays(start, Math.round(p.n));
+  if (p.u === 'y') return addMonths(start, Math.round(p.n * 12));
+  return addMonths(start, Math.round(p.n));
+}
+function estimateMaturity(P, rate, start, mat) {
+  if (!(P > 0) || !(rate > 0) || !start || !mat) return null;
+  const days = daysBetween(start, mat); if (days <= 0) return null;
+  const t = days / 365;
+  const A = days < 181 ? P * (1 + rate / 100 * t) : P * Math.pow(1 + rate / 400, 4 * t);   // usual Indian bank practice
+  return Math.round(A);
+}
+function bankName(s) { for (const [name, re] of BANKS) if (re.test(s)) return name; return null; }
+
+/* ---------- reading free text (photo notes) ---------- */
+function scanLine(line) {
+  let rest = ' ' + line + ' ';
+  const out = {dates: [], amounts: [], rate: null, period: null, number: null, bank: bankName(line), text: line.trim()};
+  const cut = (m) => { rest = rest.slice(0, m.index) + ' '.repeat(m[0].length) + rest.slice(m.index + m[0].length); };
+  for (const [re, fn] of DATE_RES) {
+    re.lastIndex = 0; let m;
+    while ((m = re.exec(rest))) {
+      const d = fn(m); if (!d) continue;
+      const before = rest.slice(Math.max(0, m.index - 22), m.index).toLowerCase();
+      const tag = /(mat|due|end|till|upto|up to|to\b|until|closes?)\W*$/.test(before) || /mat|due/.test(before) ? 'mat'
+        : /(start|from|open|dep|issue|dated|invest|booked|on\b)\W*$/.test(before) || /start|from|open|dep/.test(before) ? 'start' : '';
+      out.dates.push({d, tag, at: m.index}); cut(m); re.lastIndex = 0;
+    }
+  }
+  let m = /(?:fd|a\/c|acct|account|receipt|certificate|cert)\.?\s*(?:no\.?|number|#)\s*[:.\-]?\s*([a-z0-9][a-z0-9\-\/]{3,})/i.exec(rest);
+  if (m) { out.number = m[1]; cut(m); }
+  m = /(\d{1,2}(?:\.\d{1,2})?)\s*(?:%|percent|p\.?\s?a\.?\b)/i.exec(rest) || /(?:@|rate|roi|int(?:erest)?\.?)\s*[:\-]?\s*(\d{1,2}(?:\.\d{1,2})?)\b/i.exec(rest);
+  if (m) { out.rate = parseFloat(m[1]); cut(m); }
+  m = /\b(\d{1,4})\s*(months?|mths?|mnths?|years?|yrs?|days?)\b/i.exec(rest);
+  if (m) { out.period = parsePeriod(m[0]); cut(m); }
+  const re = /(?:₹|rs\.?|inr)?\s*(\d{1,3}(?:,\d{2,3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(lakhs?|lacs?|l\b|k\b|crores?|cr\b)?\s*(?:\/-)?/gi;
+  while ((m = re.exec(rest))) {
+    if (!m[1]) continue;
+    const n = parseAmount(m[1] + ' ' + (m[2] || ''));
+    if (!n || (n < 500 && !m[2])) continue;
+    const before = rest.slice(Math.max(0, m.index - 22), m.index).toLowerCase();
+    out.amounts.push({n, tag: /(mat|m\.?v|maturity)[^\d]*$/.test(before) ? 'mat' : ''});
+  }
+  return out;
+}
+function finishBlock(b) {
+  const fd = {bank: b.bank || '', amount: null, maturityAmount: null, rate: b.rate, start: null, maturity: null, number: b.number || '', holder: '', notes: '', src: b.lines.join(' / ')};
+  const mats = b.dates.filter(x => x.tag === 'mat'), starts = b.dates.filter(x => x.tag === 'start'), other = b.dates.filter(x => !x.tag).map(x => x.d).sort();
+  fd.maturity = mats.length ? mats[mats.length - 1].d : null;
+  fd.start = starts.length ? starts[0].d : null;
+  if (!fd.maturity && other.length) fd.maturity = other.pop();
+  if (!fd.start && other.length) fd.start = other[0];
+  if (fd.start && fd.maturity && fd.start > fd.maturity) [fd.start, fd.maturity] = [fd.maturity, fd.start];
+  if (!fd.maturity && fd.start && b.period) fd.maturity = applyPeriod(fd.start, b.period);
+  const mA = b.amounts.filter(x => x.tag === 'mat'), oA = b.amounts.filter(x => !x.tag).map(x => x.n);
+  if (mA.length) fd.maturityAmount = mA[0].n;
+  if (oA.length) fd.amount = Math.min(...oA);
+  if (!mA.length && oA.length > 1) { const mx = Math.max(...oA); if (mx > fd.amount) fd.maturityAmount = mx; }
+  if (b.period) fd.period = b.period;
+  return fd;
+}
+function parseText(text) {
+  const lines = String(text).split(/\r?\n|;/).map(s => s.trim()).filter(Boolean);
+  const blocks = []; let cur = null;
+  for (const line of lines) {
+    const s = scanLine(line);
+    const has = s.dates.length || s.amounts.length || s.bank || s.rate != null;
+    if (!has) { if (cur) cur.lines.push(line); continue; }
+    const complete = cur && cur.dates.length && cur.amounts.length;
+    if (!cur || (s.bank && cur.bank) || (complete && (s.amounts.length || s.dates.some(d => d.tag !== 'mat')))) {
+      cur = {bank: null, dates: [], amounts: [], rate: null, period: null, number: null, lines: []}; blocks.push(cur);
+    }
+    cur.lines.push(line);
+    if (s.bank && !cur.bank) cur.bank = s.bank;
+    cur.dates.push(...s.dates); cur.amounts.push(...s.amounts);
+    if (s.rate != null && cur.rate == null) cur.rate = s.rate;
+    if (s.period && !cur.period) cur.period = s.period;
+    if (s.number && !cur.number) cur.number = s.number;
+  }
+  return blocks.map(finishBlock).filter(f => f.amount || f.maturity);
+}
+
+/* ---------- reading spreadsheets ---------- */
+const COLS = [
+  ['skip', /interest\s*(amount|amt|earned|paid)|\btds\b|^s\.?\s*no\.?$|^sl\.?\s*no\.?$|^sr\.?\s*no\.?$|^#$/],
+  ['maturityAmount', /(maturity|mat\.?|maturing)\s*(amount|amt|value|val)|amount\s*(on|at)\s*maturity|maturity\s*value/],
+  ['maturity', /maturity|mat\.?\s*(date|dt)|due\s*(date|on)|end\s*date|matures|maturing|close\s*date|^to$|^till$/],
+  ['start', /start|open|deposit\s*(date|dt|on)|date\s*of\s*deposit|dep\.?\s*(date|dt)|issue|^from$|invest\w*\s*(date|on)|booking|value\s*date|^date$/],
+  ['rate', /rate|interest|roi|%|^int\.?$/],
+  ['bank', /bank|institution|branch|company|issuer|^where$/],
+  ['holder', /holder|name|depositor|customer|investor|owner|whose|person|member/],
+  ['amount', /principal|amount|amt|deposit|invest|sum|value|rs\.?|₹/],
+  ['number', /fd\s*(no|number|#)|receipt|account|a\/c|acct|cert|^no\.?$|^number$|ref/],
+  ['period', /period|tenure|term|duration|months|years|days/],
+  ['notes', /note|remark|comment|nominee|renew|instruction/]
+];
+function mapHeader(row) {
+  const map = {}, used = new Set(); let score = 0;
+  row.forEach((cell, i) => {
+    const h = String(cell ?? '').toLowerCase().replace(/[_\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!h || h.length > 40) return;
+    for (const [k, re] of COLS) if (re.test(h)) { if (k === 'skip') return; if (!used.has(k)) { used.add(k); map[i] = {k, h}; score++; } return; }
+  });
+  if (!used.has('maturity')) { const e = Object.entries(map).find(([, v]) => v.k === 'start' && v.h === 'date'); if (e) e[1].k = 'maturity'; }
+  return {map, score};
+}
+function rowsFromTable(aoa) {
+  aoa = aoa.filter(r => r && r.some(c => c !== '' && c != null));
+  let best = {score: 0}, at = -1;
+  for (let i = 0; i < Math.min(15, aoa.length); i++) { const h = mapHeader(aoa[i]); if (h.score > best.score) { best = h; at = i; } }
+  if (best.score < 2) return parseText(aoa.map(r => r.map(c => c instanceof Date ? iso(c) : c).join('  ')).join('\n'));
+  const out = [];
+  for (const r of aoa.slice(at + 1)) {
+    const fd = {bank: '', holder: '', number: '', amount: null, rate: null, start: null, maturity: null, maturityAmount: null, notes: '', src: ''};
+    let period = null;
+    for (const [i, {k, h}] of Object.entries(best.map)) {
+      const v = r[i]; if (v == null || v === '') continue;
+      if (k === 'amount' || k === 'maturityAmount') fd[k] = parseAmount(v);
+      else if (k === 'rate') fd.rate = parseRate(v);
+      else if (k === 'start' || k === 'maturity') fd[k] = parseDate(v);
+      else if (k === 'period') period = parsePeriod(v, /day/.test(h) ? 'd' : /year|yr/.test(h) ? 'y' : 'm');
+      else if (k === 'bank') fd.bank = bankName(String(v)) || String(v).trim();
+      else fd[k] = String(v).trim();
+    }
+    if (!fd.maturity && fd.start && period) fd.maturity = applyPeriod(fd.start, period);
+    if (period) fd.period = period;
+    fd.src = r.filter(c => c !== '' && c != null).map(c => typeof c === 'number' && c > 20000 && c < 80000 ? (parseDate(c) ? nice(parseDate(c)) : c) : c).join(' | ').slice(0, 160);
+    if (/^(total|grand total)/i.test(String(r[0] ?? '')) || /^total/i.test(fd.bank)) continue;
+    if (fd.amount || fd.maturity || fd.bank) out.push(fd);
+  }
+  return out;
+}
+function parseCSV(text) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+let xlsxP = null;
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return xlsxP ||= new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'vendor/xlsx.full.min.js';
+    s.onload = () => res(window.XLSX); s.onerror = () => { xlsxP = null; rej(new Error('load')); };
+    document.head.append(s);
+  });
+}
+
+/* ---------- storage ---------- */
+const DEF = {days: [5, 2], onDay: true, time: '09:00', size: 'l'};
+let store = {fds: [], settings: {...DEF}, stale: []}, canSave = true;
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); store.fds = Array.isArray(o.fds) ? o.fds : []; store.settings = {...DEF, ...(o.settings || {})}; store.stale = Array.isArray(o.stale) ? o.stale : []; } }
+catch (e) { canSave = false; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); canSave = true; } catch (e) { canSave = false; } }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const S = () => store.settings;
+const active = () => store.fds.filter(f => f.status !== 'closed').sort((a, b) => a.maturity.localeCompare(b.maturity));
+const shortBank = b => SHORT[b] || b;
+const calKey = f => [f.maturity, f.amount, f.bank, f.holder, S().days.join('.'), S().onDay, S().time].join('|');
+const needsCal = f => f.status !== 'closed' && f.maturity >= today() && f.calKey !== calKey(f);
+const calChanged = f => needsCal(f) && !!f.calKey;   // was in the calendar, then changed
+const CAL_HOWTO = 'Open the Calendar app, tap the search button, type FD, tap each old reminder for it, then tap Delete Event.';
+function addStaleChanged(f) {   // its old reminders were replaced by new ones
+  store.stale = (store.stale || []).filter(x => x.id !== f.id).concat({id: f.id, label: f.calLabel || label(f), maturity: f.calMat || f.maturity, why: 'changed'});
+}
+function addStale(f) {   // an FD whose reminders are in the calendar but no longer wanted
+  const mat = f.calMat || f.maturity;
+  if (!f.calKey || mat < today()) return;
+  store.stale = (store.stale || []).filter(x => x.id !== f.id).concat({id: f.id, label: f.calLabel || label(f), maturity: mat, why: 'deleted'});
+}
+
+/* ---------- small UI helpers ---------- */
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4500); }
+function ask(q, yes = 'Yes', no = 'No') {
+  return new Promise(res => {
+    $('#ask-q').textContent = q; $('#ask-yes').textContent = yes; $('#ask-no').textContent = no; $('#ask').hidden = false; $('#ask-yes').focus();
+    const done = v => { $('#ask').hidden = true; $('#ask-yes').onclick = $('#ask-no').onclick = null; res(v); };
+    $('#ask-yes').onclick = () => done(true); $('#ask-no').onclick = () => done(false);
+  });
+}
+function whenText(mat) {
+  const n = daysBetween(today(), mat);
+  if (n === 0) return {t: 'Matures today', c: 'now'};
+  if (n === 1) return {t: 'Tomorrow', c: 'now'};
+  if (n < 0) return {t: n === -1 ? 'Matured yesterday' : `Matured ${-n} days ago`, c: 'now'};
+  if (n <= 10) return {t: `In ${n} days`, c: 'now'};
+  if (n <= 45) return {t: `In ${n} days`, c: 'soon'};
+  const mo = Math.round(n / 30.4);
+  if (mo < 24) return {t: `In ${mo} months`, c: ''};
+  return {t: `In ${(n / 365).toFixed(1).replace('.0', '')} years`, c: ''};
+}
+
+/* ---------- views ---------- */
+const VIEWS = {home: 'My FD Reminders', add: 'Add a deposit', form: 'Deposit details', photo: 'From a photo', excel: 'From Excel', review: 'Check and save', detail: 'Deposit', cal: 'Calendar', set: 'Settings'};
+let view = 'home', backTo = [], editId = null, renewFrom = null, detailId = null, review = [];
+function go(v, push = true) {
+  if (push && v !== view) backTo.push(view);
+  if (v === 'home') { backTo = []; renewFrom = null; editId = null; }
+  view = v;
+  for (const k in VIEWS) $('#v-' + k).hidden = k !== v;
+  $('#hdr-title').textContent = VIEWS[v];
+  $('#hdr-back').hidden = v === 'home';
+  $('#hdr-set').hidden = v === 'set';
+  if (v === 'home') renderHome();
+  if (v === 'cal') renderCal();
+  if (v === 'set') renderSettings();
+  window.scrollTo(0, 0);
+}
+function back() { go(backTo.pop() || 'home', false); }
+
+function fdCard(f) {
+  const w = whenText(f.maturity), closed = f.status === 'closed';
+  const sub = [f.holder, f.number && 'No. ' + f.number].filter(Boolean).join(' · ');
+  return `<button class="fd" data-id="${esc(f.id)}">
+    <span><span class="b">${esc(shortBank(f.bank))}</span>${sub ? `<br><span class="s">${esc(sub)}</span>` : ''}<br><span class="amt">${esc(rupees(f.amount))}</span>${f.rate ? ` <span class="s">at ${esc(f.rate)}%</span>` : ''}</span>
+    <span class="d">${esc(nice(f.maturity))}<br><span class="pill ${closed ? 'done' : w.c}">${closed ? 'Closed' : esc(w.t)}</span></span>
+  </button>`;
+}
+function renderHome() {
+  const list = active(), t = today();
+  const up = list.filter(f => f.maturity >= t), past = list.filter(f => f.maturity < t);
+  const n = up[0];
+  $('#next').innerHTML = n ? `<div class="wrap"><div class="lbl">Next to mature</div><div class="big">${esc(niceLong(n.maturity))}</div>
+      <div class="who">${esc(shortBank(n.bank))}${n.holder ? ' · ' + esc(n.holder) : ''} · ${esc(rupees(n.maturityAmount || n.amount))}${n.maturityAmount ? ' at maturity' : ''}</div>
+      <span class="left">${esc(whenText(n.maturity).t)}</span></div>`
+    : `<div class="wrap"><div class="lbl">${list.length ? 'All caught up' : 'Welcome'}</div><div class="big">${list.length ? 'No deposits coming up' : 'Add your first fixed deposit'}</div>
+      <div class="who">This app reminds you before each FD matures.</div></div>`;
+  let al = '';
+  if (!canSave) al += `<div class="note red"><p><b>This phone is not letting the app save your list.</b> Please save a backup file from Settings so nothing is lost.</p></div>`;
+  if (past.length) al += `<div class="note red"><p><b>${past.length === 1 ? '1 deposit has' : past.length + ' deposits have'} matured.</b> Tap ${past.length === 1 ? 'it' : 'each one'} below to say if you renewed or closed it.</p></div>`;
+  const st = (store.stale || []).filter(x => x.maturity >= t);
+  if (st.length) al += `<div class="note red"><p><b>Old reminders to delete from your Calendar:</b> ${st.map(x => esc(x.label) + ' (matures ' + esc(nice(x.maturity)) + ')').join(', ')}. ${st.some(x => x.why === 'changed') ? 'The new reminders are already added; only the old ones need deleting.' : 'You deleted or closed ' + (st.length === 1 ? 'this deposit' : 'these deposits') + '.'}</p><p>${CAL_HOWTO}</p><button class="small ghost" id="al-stale">I have deleted them</button></div>`;
+  const ch = list.filter(calChanged), nw = list.filter(f => needsCal(f) && !f.calKey);
+  if (ch.length) al += `<div class="note"><p><b>${ch.length === 1 ? '1 deposit has' : ch.length + ' deposits have'} changed since you added ${ch.length === 1 ? 'it' : 'them'} to your calendar.</b> ${ch.length === 1 ? 'Its' : 'Their'} old reminders need to be replaced.</p><button class="small main" id="al-cal">Update my calendar</button></div>`;
+  else if (nw.length) al += `<div class="note"><p><b>${nw.length === 1 ? '1 deposit is' : nw.length + ' deposits are'} not in your calendar yet.</b></p><button class="small main" id="al-cal">Add reminders now</button></div>`;
+  $('#alerts').innerHTML = al;
+  $('#al-cal')?.addEventListener('click', () => go('cal'));
+  $('#al-stale')?.addEventListener('click', async () => { if (await ask('Have you deleted those old reminders from your Calendar?', 'Yes, they are gone', 'Not yet')) { store.stale = []; save(); renderHome(); } });
+  $('#list').innerHTML = [...past, ...up].map(fdCard).join('');
+  const sum = list.reduce((a, f) => a + (Number(f.amount) || 0), 0);
+  $('#total').textContent = list.length ? `${list.length} running ${list.length === 1 ? 'deposit' : 'deposits'}, ${rupees(sum)} in total.` : '';
+  const cl = store.fds.filter(f => f.status === 'closed').sort((a, b) => b.maturity.localeCompare(a.maturity));
+  $('#closed-box').hidden = !cl.length;
+  $('#closed-sum').textContent = `Closed deposits (${cl.length})`;
+  $('#closed').innerHTML = cl.map(fdCard).join('');
+  $('#go-cal').hidden = !list.length;
+}
+
+/* ---------- form ---------- */
+const FIELDS = ['bank', 'holder', 'number', 'amount', 'rate', 'start', 'maturity', 'mamt', 'notes'];
+function openForm(f, title) {
+  editId = f && f.id && !renewFrom ? f.id : null;
+  $('#form-title').textContent = title || (editId ? 'Change details' : 'Add a fixed deposit');
+  const v = f || {};
+  $('#f-bank').value = v.bank ? shortBank(v.bank) : '';
+  $('#f-holder').value = v.holder || ''; $('#f-number').value = v.number || '';
+  $('#f-amount').value = v.amount ?? ''; $('#f-rate').value = v.rate ?? '';
+  $('#f-start').value = v.start || ''; $('#f-maturity').value = v.maturity || '';
+  $('#f-mamt').value = v.maturityAmount ?? ''; $('#f-notes').value = v.notes || '';
+  $('#f-pn').value = v.period ? v.period.n : ''; $('#f-pu').value = v.period ? v.period.u : 'm';
+  $('#f-err').textContent = '';
+  document.querySelectorAll('#fd-form .bad').forEach(e => e.classList.remove('bad'));
+  go('form');
+}
+function readForm() {
+  const bankIn = $('#f-bank').value.trim();
+  return {
+    bank: bankName(bankIn) || bankIn, holder: $('#f-holder').value.trim(), number: $('#f-number').value.trim(),
+    amount: parseAmount($('#f-amount').value), rate: parseRate($('#f-rate').value),
+    start: $('#f-start').value || null, maturity: $('#f-maturity').value || null,
+    maturityAmount: parseAmount($('#f-mamt').value), notes: $('#f-notes').value.trim(),
+    period: parsePeriod($('#f-pn').value, $('#f-pu').value)
+  };
+}
+$('#f-calc').onclick = () => {
+  const st = $('#f-start').value, p = parsePeriod($('#f-pn').value, $('#f-pu').value);
+  if (!st) { $('#f-err').textContent = 'Please enter the date deposited first.'; $('#f-start').classList.add('bad'); $('#f-start').focus(); return; }
+  if (!p) { $('#f-err').textContent = 'Please enter the period, for example 12.'; $('#f-pn').focus(); return; }
+  $('#f-maturity').value = applyPeriod(st, p); $('#f-err').textContent = ''; $('#f-maturity').classList.remove('bad');
+  toast('Maturity date: ' + nice($('#f-maturity').value));
+};
+$('#f-est').onclick = () => {
+  const f = readForm(), est = estimateMaturity(f.amount, f.rate, f.start, f.maturity);
+  if (!est) { $('#f-err').textContent = 'To estimate, fill in the amount, interest rate, date deposited and maturity date.'; return; }
+  $('#f-mamt').value = est; $('#f-err').textContent = '';
+  toast('About ' + rupees(est) + '. Check this with your bank receipt.');
+};
+$('#fd-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = readForm(); const errs = [];
+  document.querySelectorAll('#fd-form .bad').forEach(x => x.classList.remove('bad'));
+  if (!f.bank) { errs.push('the bank'); $('#f-bank').classList.add('bad'); }
+  if (!f.amount) { errs.push('the amount'); $('#f-amount').classList.add('bad'); }
+  if (!f.maturity) { errs.push('the maturity date'); $('#f-maturity').classList.add('bad'); }
+  if (errs.length) { $('#f-err').textContent = 'Please fill in ' + errs.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.'; document.querySelector('#fd-form .bad')?.focus(); return; }
+  if (f.start && f.start > f.maturity) { $('#f-err').textContent = 'The maturity date is before the date deposited. Please check both dates.'; $('#f-maturity').classList.add('bad'); return; }
+  if (editId) {
+    const old = store.fds.find(x => x.id === editId); Object.assign(old, f, {updated: Date.now()});
+  } else {
+    store.fds.push({...f, id: uid(), status: 'active', created: Date.now()});
+    if (renewFrom) { const o = store.fds.find(x => x.id === renewFrom); if (o) { o.status = 'closed'; o.closedAs = 'renewed'; addStale(o); } }
+  }
+  renewFrom = null; editId = null; save();
+  toast('Saved. Remember to add it to your calendar.');
+  go('home');
+});
+$('#f-cancel').onclick = () => { renewFrom = null; back(); };
+
+/* ---------- detail ---------- */
+function openDetail(id) {
+  const f = store.fds.find(x => x.id === id); if (!f) return;
+  detailId = id;
+  $('#d-title').textContent = shortBank(f.bank) + (f.holder ? ' · ' + f.holder : '');
+  const w = whenText(f.maturity);
+  $('#d-when').innerHTML = f.status === 'closed' ? '<span class="pill done">Closed</span>' : `<span class="pill ${w.c}">${esc(w.t)}</span>`;
+  const rows = [['Bank', f.bank], ['Whose', f.holder], ['FD number', f.number], ['Amount', rupees(f.amount)], ['Interest', f.rate ? f.rate + '% a year' : ''],
+    ['Deposited on', nice(f.start)], ['Matures on', niceLong(f.maturity)], ['At maturity', rupees(f.maturityAmount)], ['Notes', f.notes]].filter(r => r[1]);
+  $('#d-list').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  const closed = f.status === 'closed', future = f.maturity >= today();
+  $('#d-cal').hidden = closed || !future; $('#d-google').hidden = closed || !future || isIOS;
+  $('#d-google').href = googleLink(f);
+  $('#d-renew').hidden = closed; $('#d-close').hidden = closed; $('#d-reopen').hidden = !closed;
+  go('detail');
+}
+const curFd = () => store.fds.find(x => x.id === detailId);
+$('#d-edit').onclick = () => { renewFrom = null; openForm(curFd()); };
+$('#d-cal').onclick = () => addToCalendar([curFd()]);
+$('#d-renew').onclick = () => {
+  const o = curFd(); renewFrom = o.id;
+  let p = o.period;
+  if (!p && o.start) { const mo = Math.round(daysBetween(o.start, o.maturity) / 30.44); p = mo >= 1 ? {n: mo, u: 'm'} : {n: daysBetween(o.start, o.maturity), u: 'd'}; }
+  const start = o.maturity;
+  openForm({bank: o.bank, holder: o.holder, amount: o.maturityAmount || o.amount, rate: o.rate, start, maturity: p ? applyPeriod(start, p) : '', period: p, notes: o.notes}, 'Add the renewed FD');
+  $('#f-err').textContent = 'Please check the new amount, rate and maturity date with your bank receipt.';
+};
+$('#d-close').onclick = async () => {
+  if (!await ask('Mark this deposit as closed? It moves to the closed list.', 'Yes, it is closed', 'No')) return;
+  const f = curFd(); f.status = 'closed'; f.closedAs = 'closed'; addStale(f); save(); toast('Marked as closed.'); go('home');
+};
+$('#d-reopen').onclick = () => { const f = curFd(); f.status = 'active'; store.stale = (store.stale || []).filter(x => x.id !== f.id); save(); openDetail(f.id); };
+$('#d-del').onclick = async () => {
+  const f = curFd();
+  if (!await ask(`Delete the ${shortBank(f.bank)} deposit of ${rupees(f.amount)}? This can't be undone.`, 'Yes, delete it', 'No, keep it')) return;
+  addStale(f); store.fds = store.fds.filter(x => x.id !== f.id); save(); toast('Deleted.'); go('home');
+};
+
+/* ---------- review (photo & Excel) ---------- */
+function isDup(f) { return store.fds.some(x => x.status !== 'closed' && x.maturity === f.maturity && Number(x.amount) === Number(f.amount) && (bankName(x.bank) || x.bank) === (bankName(f.bank) || f.bank)); }
+function startReview(items, how) {
+  review = items.map(f => ({...f, keep: !isDup(f), dup: isDup(f)}));
+  $('#rv-intro').textContent = `${how} found ${items.length === 1 ? '1 deposit' : items.length + ' deposits'}. Please check each one against your note, fix anything wrong, then save.`;
+  renderReview(); go('review');
+}
+function renderReview() {
+  $('#rv-list').innerHTML = review.map((f, i) => `<div class="rv${f.dup ? ' dup' : ''}" data-i="${i}">
+    <label class="chk"><input type="checkbox" data-k="keep" ${f.keep ? 'checked' : ''}> Save deposit ${i + 1}</label>
+    ${f.dup ? '<p class="err" style="color:inherit">This looks like one you already have, so it is not ticked.</p>' : ''}
+    ${f.src ? `<p class="src">Read from: ${esc(f.src)}</p>` : ''}
+    <div class="two">
+      <label class="f">Bank<input data-k="bank" list="banks" value="${esc(f.bank ? shortBank(f.bank) : '')}"></label>
+      <label class="f">Amount (₹)<input data-k="amount" inputmode="decimal" value="${esc(f.amount ?? '')}"></label>
+      <label class="f">Maturity date<input data-k="maturity" type="date" value="${esc(f.maturity || '')}" class="${f.maturity ? '' : 'bad'}"></label>
+      <label class="f">Interest rate (%)<input data-k="rate" inputmode="decimal" value="${esc(f.rate ?? '')}"></label>
+      <label class="f">Date deposited<input data-k="start" type="date" value="${esc(f.start || '')}"></label>
+      <label class="f">Maturity amount (₹)<input data-k="maturityAmount" inputmode="decimal" value="${esc(f.maturityAmount ?? '')}"></label>
+      <label class="f">Whose deposit<input data-k="holder" value="${esc(f.holder || '')}"></label>
+      <label class="f">FD number<input data-k="number" value="${esc(f.number || '')}"></label>
+    </div>
+    ${f.notes ? `<p class="src">Note: ${esc(f.notes)}</p>` : ''}
+  </div>`).join('');
+  $('#rv-err').textContent = '';
+  $('#rv-save').textContent = 'Save the ticked deposits';
+}
+$('#rv-list').addEventListener('input', e => {
+  const k = e.target.dataset.k, i = +e.target.closest('.rv')?.dataset.i; if (!k || isNaN(i)) return;
+  review[i][k] = k === 'keep' ? e.target.checked : e.target.value;
+  if (k === 'maturity') e.target.classList.toggle('bad', !e.target.value);
+});
+$('#rv-save').onclick = () => {
+  const keep = review.filter(f => f.keep);
+  if (!keep.length) { $('#rv-err').textContent = 'Nothing is ticked. Tick the deposits you want to save.'; return; }
+  const bad = keep.filter(f => !f.maturity || !f.bank || !parseAmount(f.amount));
+  if (bad.length) { $('#rv-err').textContent = `Please fill in the bank, amount and maturity date for deposit ${bad.map(f => review.indexOf(f) + 1).join(', ')}, or untick it.`; return; }
+  for (const f of keep) {
+    store.fds.push({id: uid(), status: 'active', created: Date.now(), bank: bankName(f.bank) || String(f.bank).trim(), holder: String(f.holder || '').trim(), number: String(f.number || '').trim(),
+      amount: parseAmount(f.amount), rate: parseRate(f.rate), start: f.start || null, maturity: f.maturity, maturityAmount: parseAmount(f.maturityAmount), notes: String(f.notes || '').trim(), period: f.period || null});
+  }
+  save(); review = [];
+  toast(`Saved ${keep.length === 1 ? '1 deposit' : keep.length + ' deposits'}.`);
+  go('home');
+};
+$('#rv-cancel').onclick = async () => { if (await ask('Leave without saving these deposits?', 'Yes, leave', 'No, stay')) { review = []; go('home'); } };
+
+/* ---------- photo ---------- */
+let photo = null;
+$('#ph-file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  photo = f; const img = $('#ph-prev'); img.src = URL.createObjectURL(f); img.hidden = false;
+  $('#ph-status').textContent = 'Photo ready. Now copy or type the writing into the box below.';
+});
+$('#ph-parse').onclick = () => {
+  const items = parseText($('#ph-text').value);
+  if (!items.length) { $('#ph-status').textContent = 'No deposits found in the text. Please write one deposit on each line, with the bank, amount and maturity date.'; return; }
+  $('#ph-status').textContent = '';
+  startReview(items, 'Your text');
+};
+
+/* ---------- Excel ---------- */
+$('#xl-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  const st = $('#xl-status'); st.textContent = 'Reading the file…';
+  try {
+    let aoa;
+    const isCsv = /\.csv$/i.test(file.name) || file.type === 'text/csv';
+    if (isCsv) aoa = parseCSV(await file.text());
+    else {
+      let X; try { X = await loadXLSX(); } catch (er) { st.textContent = 'The Excel reader could not load. Please check the internet connection, or save the sheet as CSV and try again.'; return; }
+      const wb = X.read(new Uint8Array(await file.arrayBuffer()), {type: 'array'});
+      aoa = [];
+      let best = [];
+      for (const name of wb.SheetNames) {
+        const rows = X.utils.sheet_to_json(wb.Sheets[name], {header: 1, raw: true, defval: ''});
+        const got = rowsFromTable(rows);
+        if (got.length > best.length) best = got;
+      }
+      st.textContent = '';
+      if (!best.length) { st.textContent = 'No deposits found in this file. Check that each row has a bank, an amount and a maturity date.'; return; }
+      startReview(best, 'The Excel file'); return;
+    }
+    const items = rowsFromTable(aoa);
+    st.textContent = '';
+    if (!items.length) { st.textContent = 'No deposits found in this file. Check that each row has a bank, an amount and a maturity date.'; return; }
+    startReview(items, 'The file');
+  } catch (er) { st.textContent = 'This file could not be read. Please check it is an Excel or CSV file.'; }
+});
+$('#xl-tpl').onclick = async () => {
+  try {
+    const X = await loadXLSX();
+    const ws = X.utils.aoa_to_sheet([['Bank', 'Whose deposit', 'FD number', 'Amount', 'Interest rate %', 'Start date (DD/MM/YYYY)', 'Maturity date (DD/MM/YYYY)', 'Maturity amount', 'Notes']]);
+    ws['!cols'] = [18, 16, 14, 12, 14, 22, 24, 16, 24].map(w => ({wch: w}));
+    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'My FDs');
+    const data = X.write(wb, {type: 'array', bookType: 'xlsx'});
+    await saveFile('My FDs.xlsx', new Uint8Array(data), 'The blank sheet is saved.');
+  } catch (e) { $('#xl-status').textContent = 'The blank sheet could not be made just now.'; }
+};
+
+/* ---------- calendar ---------- */
+const ymd = s => s.replace(/-/g, '');
+function icsText(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function fold(line) {
+  const enc = new TextEncoder(); if (enc.encode(line).length <= 75) return line;
+  const out = []; let cur = '', bytes = 0, lim = 75;
+  for (const ch of line) { const b = enc.encode(ch).length; if (bytes + b > lim) { out.push(cur); cur = ' '; bytes = 1; lim = 75; } cur += ch; bytes += b; }
+  out.push(cur); return out.join('\r\n');
+}
+function label(f) { return `${shortBank(f.bank)} ${rupees(f.amount)}${f.holder ? ' (' + f.holder + ')' : ''}`; }
+function describe(f) {
+  return [`Fixed deposit: ${f.bank}`, f.holder && `Whose: ${f.holder}`, f.number && `FD number: ${f.number}`, `Amount: ${rupees(f.amount)}`, f.rate && `Interest: ${f.rate}% a year`,
+    `Matures on: ${niceLong(f.maturity)}`, f.maturityAmount && `Maturity amount: ${rupees(f.maturityAmount)}`, f.notes && `Notes: ${f.notes}`,
+    'Decide whether to renew it or take the money out, and tell the bank before the maturity date.'].filter(Boolean).join('\n');
+}
+function buildIcs(fds) {
+  const s = S(), [hh, mm] = s.time.split(':').map(Number), trig = `PT${hh}H${mm ? mm + 'M' : ''}`, t = today();
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//My FD Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:FD Reminders'];
+  let count = 0;
+  const ev = (f, date, tag, title) => {
+    count++;
+    L.push('BEGIN:VEVENT', `UID:fd-${f.id}-v${f.calV || 1}-${tag}@my-fd-reminders`, `DTSTAMP:${stamp}`, `SEQUENCE:${f.calSeq || 0}`,
+      `DTSTART;VALUE=DATE:${ymd(date)}`, `DTEND;VALUE=DATE:${ymd(addDays(date, 1))}`, fold('SUMMARY:' + icsText(title)), fold('DESCRIPTION:' + icsText(describe(f))),
+      'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', fold('DESCRIPTION:' + icsText(title)), `TRIGGER:${trig}`, 'END:VALARM', 'END:VEVENT');
+  };
+  for (const f of fds) {
+    if (s.onDay && f.maturity >= t) ev(f, f.maturity, 'day', `FD matures today: ${label(f)}`);
+    for (const d of s.days) { const date = addDays(f.maturity, -d); if (date >= t) ev(f, date, 'b' + d, `FD matures in ${d} ${d === 1 ? 'day' : 'days'} (${nice(f.maturity)}): ${label(f)}`); }
+  }
+  L.push('END:VCALENDAR');
+  return {text: L.map(x => x.includes('\r\n') ? x : x).join('\r\n') + '\r\n', count};
+}
+function googleLink(f) {
+  const first = Math.max(0, ...S().days);
+  let from = addDays(f.maturity, -first); if (from < today()) from = today();
+  const q = new URLSearchParams({action: 'TEMPLATE', text: `FD matures ${nice(f.maturity)}: ${label(f)}`, dates: `${ymd(from)}/${ymd(addDays(f.maturity, 1))}`, details: describe(f)});
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+let dl = null;
+async function saveFile(name, data, okMsg) {
+  if (!dl) { toast('Saving files is not possible here.'); return false; }
+  try { await dl.save({filename: name, data}); toast(okMsg); return true; }
+  catch (e) {
+    const c = e && e.code;
+    toast(c === 'declined' ? 'Not saved.' : c === 'rate_limited' ? 'Please wait a moment and try again.' : c === 'host_unavailable' ? 'This app cannot save files here. Please open it in a web browser.' : 'The file could not be saved just now.');
+    return false;
+  }
+}
+async function addToCalendar(fds) {
+  fds = fds.filter(f => f && f.status !== 'closed' && f.maturity >= today());
+  if (!fds.length) { toast('There are no upcoming deposits to add.'); return; }
+  if (!S().days.length && !S().onDay) { toast('Choose at least one reminder in Settings first.'); go('set'); return; }
+  const ch = fds.filter(calChanged);
+  if (ch.length && !await ask(`${ch.map(label).join(', ')} ${ch.length === 1 ? 'has' : 'have'} old reminders in your Calendar. After you add the new ones, please delete the old ones there. ${CAL_HOWTO}`, 'OK, add the new ones', 'Not now')) return;
+  for (const f of fds) if (f.calKey) f.calV = (f.calV || 1) + 1;
+  const {text, count} = buildIcs(fds);
+  if (!count) { toast('All the reminder days have already passed.'); return; }
+  $('#cal-status').textContent = '';
+  const ok = await saveFile(fds.length === 1 ? `FD reminder ${shortBank(fds[0].bank)}.ics` : 'FD reminders.ics', text, 'Tap Add All to put the reminders in your calendar.');
+  if (ok) {
+    for (const f of fds) { if (f.calKey && f.calKey !== calKey(f)) addStaleChanged(f); f.calKey = calKey(f); f.calLabel = label(f); f.calMat = f.maturity; }
+    save();
+    if (view === 'cal') renderCal();
+    if (view === 'cal') $('#cal-status').textContent = `${count} ${count === 1 ? 'reminder' : 'reminders'} for ${fds.length === 1 ? '1 deposit' : fds.length + ' deposits'} ready. Tap Add All when your calendar shows them.`;
+    if (view === 'home') renderHome();
+  }
+}
+function planText() {
+  const s = S(), parts = [...s.days].sort((a, b) => b - a).map(d => `${d} ${d === 1 ? 'day' : 'days'} before`);
+  if (s.onDay) parts.push('on the day it matures');
+  if (!parts.length) return 'No reminders are chosen. Tap "Change when I\'m reminded".';
+  const t = fromIso(today()); const [h, m] = s.time.split(':').map(Number); t.setHours(h, m);
+  return `You'll be reminded ${parts.join(', ').replace(/, ([^,]*)$/, ' and $1')}, at ${t.toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'})}.`;
+}
+function renderCal() {
+  $('#cal-plan').textContent = planText();
+  const need = active().filter(needsCal), ch = need.filter(calChanged);
+  $('#cal-todo').textContent = !active().some(f => f.maturity >= today()) ? 'Add a deposit first.' : !need.length ? 'All your deposits are already in your calendar.' :
+    `${need.length === 1 ? '1 deposit needs' : need.length + ' deposits need'} reminders added${ch.length ? ` (${ch.length} changed since last time)` : ''}.`;
+  $('#cal-add').hidden = !need.length;
+  $('#g-box').hidden = isIOS;
+  $('#cal-ics').hidden = !dl;
+  const up = active().filter(f => f.maturity >= today());
+  $('#g-head').textContent = dl ? 'Using Google Calendar?' : 'Add to Google Calendar';
+  $('#g-note').textContent = up.length ? (dl ? '' : 'Saving a calendar file is not possible here, so use Google Calendar. ') + 'Tap a deposit to add it. It shows on your calendar from the first reminder day until it matures.' : 'Add a deposit first.';
+  $('#g-links').innerHTML = up.map(f => `<a href="${esc(googleLink(f))}" target="_blank" rel="noopener">${esc(label(f))} · ${esc(nice(f.maturity))}</a>`).join('');
+}
+$('#cal-add').onclick = () => addToCalendar(active().filter(needsCal));
+$('#cal-again').onclick = async () => { if (await ask('Add every upcoming deposit to your Calendar again? Only do this if you deleted the old reminders, or they will show twice.', 'Yes, add them all', 'No')) addToCalendar(active()); };
+$('#cal-change').onclick = () => go('set');
+
+/* ---------- settings ---------- */
+function applySize() { document.documentElement.classList.toggle('xl', S().size === 'xl'); $('#sz-l').setAttribute('aria-pressed', S().size !== 'xl'); $('#sz-xl').setAttribute('aria-pressed', S().size === 'xl'); }
+function renderSettings() {
+  applySize();
+  $('#days').innerHTML = DAY_CHOICES.map(d => `<button data-d="${d}" aria-pressed="${S().days.includes(d)}">${d} ${d === 1 ? 'day' : 'days'}</button>`).join('');
+  $('#onday').checked = S().onDay;
+  const sel = $('#rtime'); if (!sel.options.length) for (let h = 6; h <= 21; h++) for (const m of [0, 30]) { const v = pad(h) + ':' + pad(m); const t = new Date(2000, 0, 1, h, m); sel.add(new Option(t.toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'}), v)); }
+  sel.value = S().time;
+}
+$('#sz-l').onclick = () => { S().size = 'l'; save(); applySize(); };
+$('#sz-xl').onclick = () => { S().size = 'xl'; save(); applySize(); };
+$('#days').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = +b.dataset.d;
+  S().days = S().days.includes(d) ? S().days.filter(x => x !== d) : [...S().days, d].sort((a, b) => b - a);
+  save(); b.setAttribute('aria-pressed', S().days.includes(d));
+});
+$('#onday').onchange = e => { S().onDay = e.target.checked; save(); };
+$('#rtime').onchange = e => { S().time = e.target.value; save(); };
+$('#bk-save').onclick = () => saveFile(`FD backup ${today()}.json`, JSON.stringify({app: 'my-fd-reminders', version: 1, saved: new Date().toISOString(), fds: store.fds, settings: store.settings}, null, 1), 'Backup saved. Keep the file somewhere safe.');
+$('#bk-file').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const o = JSON.parse(await file.text());
+    if (!o || !Array.isArray(o.fds)) throw 0;
+    const have = new Set(store.fds.map(f => f.id));
+    const add = o.fds.filter(f => f && f.id && f.maturity && !have.has(f.id));
+    if (!await ask(`Add ${add.length} deposits from this backup to your list?`, 'Yes, add them', 'No')) return;
+    store.fds.push(...add); save(); toast(`Added ${add.length} deposits from the backup.`); go('home');
+  } catch (er) { toast('This is not a backup file from this app.'); }
+});
+$('#bk-copy').onclick = async () => {
+  const txt = active().map(f => [shortBank(f.bank), f.holder, rupees(f.amount), f.rate ? f.rate + '%' : '', f.start ? 'from ' + nice(f.start) : '', 'matures ' + nice(f.maturity), f.maturityAmount ? 'maturity amount ' + rupees(f.maturityAmount) : ''].filter(Boolean).join(', ')).join('\n');
+  try { await navigator.clipboard.writeText(txt || 'No deposits'); toast('Copied. You can paste it into a note or message.'); } catch (er) { toast('Copying is not possible here.'); }
+};
+$('#wipe').onclick = async () => {
+  if (!store.fds.length) { toast('There is nothing to delete.'); return; }
+  if (!await ask(`Delete all ${store.fds.length} deposits from this phone? This can't be undone.`, 'Yes, delete all', 'No, keep them')) return;
+  store.fds = []; save(); toast('All deposits deleted.'); go('home');
+};
+
+/* ---------- wiring ---------- */
+$('#hdr-back').onclick = back;
+$('#hdr-set').onclick = () => go('set');
+$('#go-add').onclick = () => go('add');
+$('#go-cal').onclick = () => go('cal');
+$('#add-type').onclick = () => { renewFrom = null; openForm(null); };
+$('#add-photo').onclick = () => go('photo');
+$('#add-excel').onclick = () => go('excel');
+document.addEventListener('click', e => { const c = e.target.closest('.fd'); if (c) openDetail(c.dataset.id); });
+$('#banks').innerHTML = BANKS.map(b => `<option value="${esc(shortBank(b[0]))}">`).join('');
+
+/* ---------- running as a Home Screen app ---------- */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const TYPES = {ics: 'text/calendar', json: 'application/json', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+dl = {save: async ({filename, data}) => {
+  const ext = filename.split('.').pop(), type = TYPES[ext] || 'application/octet-stream';
+  const a = document.createElement('a');
+  if (ext === 'ics' && isIOS) {
+    a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(data);   // iPhone opens this straight in Calendar
+  } else {
+    a.href = URL.createObjectURL(new Blob([data], {type})); a.download = filename;
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
+  return {status: 'saved'};
+}};
+$('#xl-tpl').hidden = false;
+if (!standalone && !localStorage.getItem('fd-install-hidden')) { $('#install').hidden = false; $('#install-ios').hidden = !isIOS; $('#install-other').hidden = isIOS; }
+$('#install-x').onclick = () => { $('#install').hidden = true; try { localStorage.setItem('fd-install-hidden', '1'); } catch (e) {} };
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+go('home', false); applySize();
+
+window.__fd = {parseText, parseDate, parseAmount, rowsFromTable, parseCSV, buildIcs, estimateMaturity, applyPeriod, store: () => store};
+}
+</script>
+</body>
+</html>
